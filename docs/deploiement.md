@@ -125,7 +125,7 @@ Mis à jour à la main : **vérifier avant de s'y fier** (comparer la liste des 
 
 - L'argent d'une location annulée sort des recettes, en production : migration `20261118100000_cancelled_rentals_out_of_revenue` appliquée (vue `analytics_payments`, `analytics_live`, refus de paiement sur une location annulée), tableau de bord et écran Paiements déployés.
 
-**Développé en local, pas en production** : rien pour le moment.
+**Développé en local, pas en production** : montants reçus hors application dans la rentabilité du parc (migration `20261119100000_vehicle_manual_revenues`, bouton « Ajouter un montant reçu » sur « Rentabilité du parc »).
 
 À vérifier avec un vrai compte après la mise en ligne : l'import d'un PDF de contrat, l'envoi d'un logo, et la lecture automatique des pièces (le lecteur télécharge ses fichiers de langue la première fois).
 

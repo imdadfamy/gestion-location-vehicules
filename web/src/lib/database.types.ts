@@ -1649,6 +1649,44 @@ export type Database = {
           },
         ];
       };
+      vehicle_manual_revenues: {
+        Row: {
+          amount: number;
+          created_at: string;
+          created_by: string | null;
+          id: string;
+          note: string | null;
+          received_on: string;
+          vehicle_id: string;
+        };
+        Insert: {
+          amount: number;
+          created_at?: string;
+          created_by?: string | null;
+          id?: string;
+          note?: string | null;
+          received_on?: string;
+          vehicle_id: string;
+        };
+        Update: {
+          amount?: number;
+          created_at?: string;
+          created_by?: string | null;
+          id?: string;
+          note?: string | null;
+          received_on?: string;
+          vehicle_id?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: 'vehicle_manual_revenues_vehicle_id_fkey';
+            columns: ['vehicle_id'];
+            isOneToOne: false;
+            referencedRelation: 'vehicles';
+            referencedColumns: ['id'];
+          },
+        ];
+      };
       vehicle_purchases: {
         Row: {
           created_at: string;
@@ -2346,6 +2384,7 @@ export type Database = {
           label: string;
           maintenance_90: number;
           maintenance_cost: number;
+          manual_revenue: number;
           purchase_date: string | null;
           purchase_price: number | null;
           registration_number: string;

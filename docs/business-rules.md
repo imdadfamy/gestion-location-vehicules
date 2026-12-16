@@ -70,6 +70,8 @@ Chaque véhicule de l'agence peut avoir un prix d'achat (et une date d'achat fac
 * Un véhicule est rentabilisé quand ses encaissements de location, moins ses coûts de maintenance, atteignent son prix d'achat.
 * Seuls comptent les encaissements et les coûts postérieurs à la date d'achat ; sans date, tout l'historique est compté.
 * Les coûts d'incidents (remboursables par le client) et les transferts ne sont pas comptés.
+* **Montants reçus hors application** : une location qui n'a pas été enregistrée (pas de contrat, argent reçu directement) peut être ajoutée à la main sur le véhicule concerné : montant, date de réception et un commentaire facultatif (« location de 3 jours, payée en espèces »). Ces montants s'ajoutent aux encaissements de location du véhicule, donc **diminuent ce qui reste à amortir** de son prix d'achat et comptent dans l'estimation des 90 derniers jours. Même permission que le prix d'achat (« Rentabilité du parc » : ajouter, supprimer). Un montant doit être strictement positif et de la date du jour au plus ; avant la date d'achat, il n'est pas compté. Chaque ajout et chaque suppression est conservé dans le journal d'activité. Ils ne concernent que les véhicules de l'agence.
+* Ces montants ne créent ni location, ni contrat, ni paiement : ils n'entrent **pas** dans les recettes du tableau de bord ni dans l'analytique, uniquement dans la rentabilité du parc.
 * La date de rentabilisation estimée suit le résultat moyen des 90 derniers jours ; sans activité récente, elle n'est pas estimable.
 
 ---

@@ -505,5 +505,46 @@ select throws_ok($$ insert into public.payments (rental_id, amount, payment_meth
 select is((select (select sum(pay.amount) from public.payments pay join public.rentals r on r.id = pay.rental_id where r.status <> 'cancelled' and r.id = '50000000-0000-0000-0000-0000000000a4')), null::numeric,
           'recettes : la somme hors locations annulées ne contient pas ce paiement');
 
+-- ───────────────────────── Rentabilité : montants reçus hors application ─────────────────────────
+set local role authenticated;
+select set_config('request.jwt.claims', json_build_object('sub', :responsable, 'role', 'authenticated')::text, true);
+select throws_ok($$ insert into public.vehicle_manual_revenues (vehicle_id, amount) values ('30000000-0000-0000-0000-000000000001', 1000) $$, '42501', null,
+                 'montants hors application : refusé sans la permission Rentabilité du parc');
+select set_config('request.jwt.claims', json_build_object('sub', :partner, 'role', 'authenticated')::text, true);
+select throws_ok($$ insert into public.vehicle_manual_revenues (vehicle_id, amount) values ('30000000-0000-0000-0000-000000000001', 1000) $$, '42501', null,
+                 'montants hors application : refusé à un partenaire');
+select throws_ok($$ select * from public.fleet_profitability() $$, '42501', null, 'montants hors application : la rentabilité n’est pas lisible par un partenaire');
+select set_config('request.jwt.claims', json_build_object('sub', :admin, 'role', 'authenticated')::text, true);
+select lives_ok($$ insert into public.vehicle_manual_revenues (vehicle_id, amount, note) values ('30000000-0000-0000-0000-000000000001', 50000, 'Location de 3 jours payée en espèces') $$,
+                'montants hors application : un montant est ajouté');
+select throws_ok($$ insert into public.vehicle_manual_revenues (vehicle_id, amount) values ('30000000-0000-0000-0000-000000000001', 0) $$, '23514', null,
+                 'montants hors application : un montant nul est refusé');
+select throws_ok($$ insert into public.vehicle_manual_revenues (vehicle_id, amount, received_on) values ('30000000-0000-0000-0000-000000000001', 1000, current_date + 5) $$, '23514', null,
+                 'montants hors application : une date dans le futur est refusée');
+select throws_ok($$ insert into public.vehicle_manual_revenues (vehicle_id, amount) values ('30000000-0000-0000-0000-000000000006', 1000) $$, '23514', null,
+                 'montants hors application : refusé pour un véhicule de partenaire');
+select is((select manual_revenue from public.fleet_profitability() where vehicle_id = '30000000-0000-0000-0000-000000000001'), 50000::numeric,
+          'montants hors application : le montant apparaît dans la rentabilité du véhicule');
+select ok((select revenue - manual_revenue from public.fleet_profitability() where vehicle_id = '30000000-0000-0000-0000-000000000001') >= 0,
+          'montants hors application : il s’ajoute aux encaissements de location');
+select ok((select revenue_90 >= 50000 from public.fleet_profitability() where vehicle_id = '30000000-0000-0000-0000-000000000001'),
+          'montants hors application : il compte dans l’estimation des 90 jours');
+reset role;
+insert into public.vehicle_purchases (vehicle_id, purchase_price, purchase_date) values ('30000000-0000-0000-0000-000000000001', 4000000, current_date)
+  on conflict (vehicle_id) do update set purchase_date = excluded.purchase_date, purchase_price = excluded.purchase_price;
+insert into public.vehicle_manual_revenues (vehicle_id, amount, received_on) values ('30000000-0000-0000-0000-000000000001', 7000, current_date - 10);
+set local role authenticated;
+select set_config('request.jwt.claims', json_build_object('sub', :admin, 'role', 'authenticated')::text, true);
+select is((select manual_revenue from public.fleet_profitability() where vehicle_id = '30000000-0000-0000-0000-000000000001'), 50000::numeric,
+          'montants hors application : un montant antérieur à la date d’achat n’est pas compté');
+select is((select count(*) from public.activity_logs where entity_type = 'vehicle_manual_revenues' and action = 'INSERT'), 2::bigint,
+          'montants hors application : chaque ajout est dans le journal d’activité');
+select lives_ok($$ delete from public.vehicle_manual_revenues where amount = 50000 $$, 'montants hors application : un montant est supprimé');
+select is((select manual_revenue from public.fleet_profitability() where vehicle_id = '30000000-0000-0000-0000-000000000001'), 0::numeric,
+          'montants hors application : après suppression, il ne compte plus');
+select is((select count(*) from public.activity_logs where entity_type = 'vehicle_manual_revenues' and action = 'DELETE'), 1::bigint,
+          'montants hors application : la suppression est dans le journal d’activité');
+reset role;
+
 select * from finish();
 rollback;

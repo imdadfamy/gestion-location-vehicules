@@ -44,7 +44,7 @@ Le menu est défini dans `components/staff/staff-menu.ts` : chaque entrée porte
 | Transferts aéroport | `/app/transfers` | `components/staff/transfers/`, `lib/data/transfers.ts` | `transfer_requests`, `transfer_tracking` | `reservations` |
 | Marketing (dépenses, campagnes) | `/app/marketing` | `components/staff/marketing/`, `lib/data/marketing.ts` | `marketing` | `marketing` |
 | **Analyses** (résumé et 8 rapports) | `/app/analytics` | `components/staff/analytics/`, `lib/data/analytics.ts` | `analytics_foundation`, `analytics_personalization`, `acquisition`, `analytics_incidents` | `reports` (+ `marketing` pour les mesures marketing) |
-| **Rentabilité du parc** | `/app/fleet` | `components/staff/fleet/`, `lib/data/fleet.ts` | `fleet_profitability` | `fleet_finance` |
+| **Rentabilité du parc** | `/app/fleet` | `components/staff/fleet/`, `lib/data/fleet.ts` | `fleet_profitability`, `vehicle_manual_revenues` (bouton « Ajouter un montant reçu » : location non enregistrée, argent reçu hors contrat, qui diminue ce qui reste à amortir) | `fleet_finance` |
 | Site web (éditeur de contenu) | `/app/website` | `components/staff/website/`, `lib/data/site-content-admin.ts` | `site_content`, `site_drafts_and_versions`, `site_media_library`, `site_pages_delete` | `website` |
 | Paramètres de l'entreprise | `/app/settings` | `components/staff/admin/settings-form.tsx` | `company_contact_channels`, `company_business_hours` | Super Admin |
 | Utilisateurs et permissions | `/app/users` | `components/staff/admin/users-manager.tsx`, `lib/data/accounts.ts` | fonction Edge `manage-users` | Super Admin |

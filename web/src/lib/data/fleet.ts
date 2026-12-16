@@ -12,7 +12,10 @@ export type FleetRow = {
   registration: string;
   purchasePrice: number | null;
   purchaseDate: string | null;
+  /** Encaissements de location, montants reçus hors contrat compris. */
   revenue: number;
+  /** Dont montants reçus hors application (locations non enregistrées), ajoutés à la main. */
+  manualRevenue: number;
   maintenance: number;
   /** Résultat depuis l'achat : encaissements de location moins coûts de maintenance. */
   net: number;
@@ -35,6 +38,7 @@ export async function loadFleet(db: Db): Promise<{ rows: FleetRow[]; error: unkn
   const rows = (data ?? []).map((row): FleetRow => {
     const price = row.purchase_price === null ? null : Number(row.purchase_price);
     const revenue = Number(row.revenue);
+    const manualRevenue = Number(row.manual_revenue);
     const maintenance = Number(row.maintenance_cost);
     const net = revenue - maintenance;
     const perDay = (Number(row.revenue_90) - Number(row.maintenance_90)) / 90;
@@ -48,6 +52,7 @@ export async function loadFleet(db: Db): Promise<{ rows: FleetRow[]; error: unkn
       purchasePrice: price,
       purchaseDate: row.purchase_date,
       revenue,
+      manualRevenue,
       maintenance,
       net,
       recovered: price && price > 0 ? net / price : null,
@@ -64,3 +69,14 @@ export const savePurchase = (db: Db, vehicleId: string, price: number, date: str
   db.from('vehicle_purchases').upsert({ vehicle_id: vehicleId, purchase_price: price, purchase_date: date || null }, { onConflict: 'vehicle_id' });
 
 export const removePurchase = (db: Db, vehicleId: string) => db.from('vehicle_purchases').delete().eq('vehicle_id', vehicleId);
+
+/** Montant reçu hors application (location non enregistrée) : il s'ajoute aux encaissements du véhicule. */
+export type ManualRevenue = Database['public']['Tables']['vehicle_manual_revenues']['Row'];
+
+export const listManualRevenues = (db: Db, vehicleId: string) =>
+  db.from('vehicle_manual_revenues').select('*').eq('vehicle_id', vehicleId).order('received_on', { ascending: false }).order('created_at', { ascending: false });
+
+export const addManualRevenue = (db: Db, input: { vehicleId: string; amount: number; receivedOn: string; note: string }) =>
+  db.from('vehicle_manual_revenues').insert({ vehicle_id: input.vehicleId, amount: input.amount, received_on: input.receivedOn || undefined, note: input.note.trim() || null });
+
+export const removeManualRevenue = (db: Db, id: string) => db.from('vehicle_manual_revenues').delete().eq('id', id);
