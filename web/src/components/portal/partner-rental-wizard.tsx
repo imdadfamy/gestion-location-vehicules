@@ -445,7 +445,7 @@ export function PartnerRentalWizard({ partnerName, requestId }: { partnerName: s
         canSendLink
         onClose={() => router.push('/partner/rentals')}
         onChanged={() => {
-          toast.success('Contrat signé et archivé. Vous pouvez maintenant faire l’inspection de départ.');
+          toast.success('Contrat signé et archivé : la location est en cours. L’inspection de départ reste possible depuis la fiche de la location.');
           router.push('/partner/rentals');
         }}
       />

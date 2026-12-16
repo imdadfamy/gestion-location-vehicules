@@ -51,8 +51,9 @@ const sameDay = (value: string) => !!value && new Date(value).toLocaleDateString
 function availableActions(rentals: Rental[]) {
   const actions: Action[] = [];
   for (const rental of rentals) {
-    if (!rental.has_departure && rental.status === 'pending') actions.push({ rental, type: 'departure' });
-    if (rental.has_departure && !rental.has_return && ['active', 'overdue'].includes(rental.status) && sameDay(rental.return_date))
+    // Le départ n'est plus une condition de la location : l'inspection de départ reste possible tant qu'elle n'est ni terminée ni annulée.
+    if (!rental.has_departure && ['pending', 'active', 'overdue'].includes(rental.status)) actions.push({ rental, type: 'departure' });
+    if (!rental.has_return && ['active', 'overdue'].includes(rental.status) && sameDay(rental.return_date))
       actions.push({ rental, type: 'return' });
   }
   return actions;

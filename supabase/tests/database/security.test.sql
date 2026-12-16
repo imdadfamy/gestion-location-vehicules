@@ -546,5 +546,31 @@ select is((select count(*) from public.activity_logs where entity_type = 'vehicl
           'montants hors application : la suppression est dans le journal d’activité');
 reset role;
 
+-- ───────────────────────── Départ : la location est « en cours » dès la signature du contrat ─────────────────────────
+set local session_replication_role = replica;
+insert into public.rentals (id, client_id, vehicle_id, departure_date, return_date, rental_price, deposit_amount, status)
+values ('50000000-0000-0000-0000-0000000000e1', '20000000-0000-0000-0000-000000000001', '30000000-0000-0000-0000-000000000003', now() + interval '260 days', now() + interval '261 days', 50000, 0, 'pending'),
+       ('50000000-0000-0000-0000-0000000000e2', '20000000-0000-0000-0000-000000000001', '30000000-0000-0000-0000-000000000002', now() + interval '270 days', now() + interval '271 days', 50000, 0, 'active');
+insert into public.contracts (id, rental_id, status, generated_content)
+values ('c0000000-0000-0000-0000-0000000000e1', '50000000-0000-0000-0000-0000000000e1', 'pending_signature', '{}');
+set local session_replication_role = origin;
+insert into public.contract_signatures (contract_id, signer_type, signer_name, signature_storage_path)
+values ('c0000000-0000-0000-0000-0000000000e1', 'responsable', 'Loueur', 'contracts/e1/signatures/responsable.png'),
+       ('c0000000-0000-0000-0000-0000000000e1', 'client', 'Locataire', 'contracts/e1/signatures/client.png');
+select is((select status from public.rentals where id = '50000000-0000-0000-0000-0000000000e1'), 'pending', 'départ : avant la signature, la location est en attente');
+update public.contracts set status = 'signed', final_pdf_storage_path = 'contracts/e1/pdf/e1.pdf' where id = 'c0000000-0000-0000-0000-0000000000e1';
+select is((select status from public.rentals where id = '50000000-0000-0000-0000-0000000000e1'), 'active', 'départ : dès la signature du contrat, la location est en cours (sans inspection de départ)');
+select is((select status from public.vehicles where id = '30000000-0000-0000-0000-000000000003'), 'on_rental', 'départ : le véhicule est en location');
+select lives_ok($$ insert into public.vehicle_inspections (rental_id, vehicle_id, inspection_type, inspection_date, mileage)
+                   values ('50000000-0000-0000-0000-0000000000e1', '30000000-0000-0000-0000-000000000003', 'departure', now(), 1000) $$,
+                'départ : l’inspection de départ reste possible après le départ');
+select is((select status from public.rentals where id = '50000000-0000-0000-0000-0000000000e1'), 'active', 'départ : la location reste en cours après l’inspection de départ');
+select lives_ok($$ insert into public.vehicle_inspections (rental_id, vehicle_id, inspection_type, inspection_date, mileage)
+                   values ('50000000-0000-0000-0000-0000000000e2', '30000000-0000-0000-0000-000000000002', 'return', now(), 5000) $$,
+                'départ : l’inspection de retour n’exige pas d’inspection de départ');
+select throws_ok($$ insert into public.vehicle_inspections (rental_id, vehicle_id, inspection_type, inspection_date, mileage)
+                    values ('50000000-0000-0000-0000-0000000000a1', '30000000-0000-0000-0000-000000000001', 'departure', now(), 1000) $$,
+                 '23514', null, 'départ : plus d’inspection de départ sur une location annulée');
+
 select * from finish();
 rollback;

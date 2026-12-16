@@ -88,6 +88,16 @@ Une location doit obligatoirement être liée à :
 
 Le système doit vérifier la disponibilité du véhicule avant la création ou modification d'une location.
 
+### Départ de la location : dès la signature du contrat
+
+Une location passe **« en cours » dès que son contrat est signé** (signatures du locataire et du responsable, PDF archivé). L'inspection de départ n'est **plus une condition** : une location dont le contrat est signé est partie, même si personne n'a fait d'inspection.
+
+* Le véhicule est alors « en location » (il n'est plus proposé à d'autres locations) et la location suit son cours : « en retard » si la date de retour est dépassée, « terminée » quand l'inspection de retour est faite et que le solde, la caution et les incidents sont réglés (ou par la clôture forcée).
+* L'**inspection de départ reste possible**, et recommandée (photos, kilométrage, carburant), tant que la location n'est ni terminée ni annulée, y compris après le départ. Elle sert de comparaison avec l'inspection de retour, mais l'**inspection de retour ne l'exige plus** : sans inspection de départ, il n'y a simplement pas de comparaison.
+* Conséquence : une location dont le contrat est signé ne peut plus être annulée ni modifiée (elle est en cours). On annule tant que le contrat n'est pas signé.
+* Un contrat signé à l'avance (par exemple à distance, avant la date de départ) met la location « en cours » tout de suite : la signature doit donc se faire au moment où le véhicule part.
+* Les locations dont le contrat était déjà signé mais restées « en attente » faute d'inspection passent « en cours » (puis « en retard » si leur date de retour est dépassée).
+
 ### Clôture forcée par un responsable
 
 Une location se termine normalement toute seule (inspection de retour faite, paiement complet, caution restituée ou retenue, aucun incident ouvert). Un responsable peut exceptionnellement la **terminer à la main**, par exemple quand un point bloquant ne pourra jamais être réglé.
@@ -100,7 +110,7 @@ Une location se termine normalement toute seule (inspection de retour faite, pai
 
 ### Annulation d'une location qui n'a pas commencé
 
-Une location peut être **annulée tant qu'elle n'est pas « en cours »**, c'est-à-dire tant qu'elle est « en attente » (contrat et inspection de départ pas tous les deux faits).
+Une location peut être **annulée tant qu'elle n'est pas « en cours »**, c'est-à-dire tant qu'elle est « en attente » (contrat pas encore signé : une location dont le contrat est signé est « en cours »).
 
 * **Qui** : un compte de l'agence qui a la permission « Modifier » sur le module Locations (le Super Admin l'a toujours) ; pour une location de partenaire, le partenaire propriétaire peut aussi annuler sa propre location. La vérification est faite côté serveur.
 * **Quand** : seulement pour une location « en attente ». Une location en cours, en retard, terminée ou déjà annulée ne peut pas être annulée (une location en cours se termine par l'inspection de retour, ou par la clôture forcée).
@@ -209,7 +219,7 @@ Le contrat signé ne doit pas pouvoir être silencieusement modifié.
 
 ## 11. Inspection
 
-Une inspection de départ peut être associée au début de la location.
+Une inspection de départ peut être associée au début de la location. Elle n'est pas obligatoire pour que la location soit « en cours » (c'est la signature du contrat qui la démarre) et peut être faite tant que la location n'est ni terminée ni annulée.
 
 Une inspection de retour est réalisée lors de la restitution du véhicule.
 
@@ -318,7 +328,7 @@ Page « Mon profil » dans l'espace partenaire : nom commercial, logo, télépho
 * Onglet « Contrats » : liste des contrats signés du partenaire. Il gère aussi les inspections (départ et retour) de ses propres locations.
 * Le partenaire ne voit que ses véhicules, ses clients, ses locations et ses contrats ; l'équipe voit tout. Le calendrier est commun avec l'agence : un véhicule ne peut pas être loué deux fois sur des périodes qui se chevauchent.
 * Décisions retenues pour l'instant (modifiables) : **aucune commission** de l'agence sur les locations faites par le partenaire ; ces locations (et leurs paiements) sont **exclues** des chiffres de l'agence et de la part du partenaire sur les locations de l'agence ; les **clients du partenaire sont séparés** de ceux de l'agence (colonne `owner_partner_id`).
-* Livré : clients, location, paiement (à la création ou par le solde), contrat (modèle actif de l'agence par défaut, identité du partenaire comme loueur), signatures (locataire, loueur) avec PDF archivé, photos de la pièce d'identité et du permis du locataire, inspections de départ et de retour avec photos, caution (reçue, restituée ou retenue avec motif) et clôture automatique. Les règles de l'agence s'appliquent telles quelles : contrat signé + inspection de départ = location « en cours » ; la location se termine quand l'inspection de retour est faite, que le paiement est complet et que la caution est restituée ou retenue.
+* Livré : clients, location, paiement (à la création ou par le solde), contrat (modèle actif de l'agence par défaut, identité du partenaire comme loueur), signatures (locataire, loueur) avec PDF archivé, photos de la pièce d'identité et du permis du locataire, inspections de départ et de retour avec photos, caution (reçue, restituée ou retenue avec motif) et clôture automatique. Les règles de l'agence s'appliquent telles quelles : contrat signé = location « en cours » (l'inspection de départ reste possible mais n'est plus exigée) ; la location se termine quand l'inspection de retour est faite, que le paiement est complet et que la caution est restituée ou retenue.
 * **Contrat personnalisé** : le partenaire importe son contrat en PDF (page « Mon contrat »). Le serveur en lit le texte, sans service externe, et le découpe en sections et clauses (titres numérotés ou en majuscules, en-têtes et pieds de page répétés retirés, lignes « à remplir » et zones de signature écartées). Le partenaire relit et corrige, ajoute son logo (PNG, JPEG ou WebP, 2 Mo) et envoie la version pour validation. L'équipe relit chaque clause (Contrats partenaires) et valide ou refuse avec un motif ; le partenaire est prévenu. Une version validée sert à toutes les nouvelles locations du partenaire ; sans version validée, le modèle de l'agence s'applique. Chaque envoi est une nouvelle version, jamais modifiée ensuite ; un contrat déjà créé garde son texte et son logo figés. Les parties variables (loueur, locataire, véhicule, durée, prix, pièces d'identité, signatures) restent générées par la plateforme.
 * Limites connues : un PDF scanné (photo) ne donne presque pas de texte : il faut un PDF numérique ou saisir les clauses à la main ; le découpage est une aide, la relecture du partenaire fait foi ; la mise en page d'origine n'est pas reproduite.
 * Reste : les incidents côté partenaire.

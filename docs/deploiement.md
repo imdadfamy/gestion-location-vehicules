@@ -127,7 +127,7 @@ Mis à jour à la main : **vérifier avant de s'y fier** (comparer la liste des 
 
 - Montants reçus hors application dans la rentabilité du parc, en production : migration `20261119100000_vehicle_manual_revenues` appliquée, bouton « Ajouter un montant reçu » sur « Rentabilité du parc ». À essayer avec un vrai véhicule ayant un prix d'achat.
 
-**Développé en local, pas en production** : rien pour le moment.
+**Développé en local, pas en production** : location « en cours » dès la signature du contrat, inspection de départ facultative (migration `20261120100000_rental_starts_on_contract_signature`) ; à l'application, les locations déjà signées mais restées « en attente » sont à faire passer en cours (une instruction ponctuelle sur les données).
 
 À vérifier avec un vrai compte après la mise en ligne : l'import d'un PDF de contrat, l'envoi d'un logo, et la lecture automatique des pièces (le lecteur télécharge ses fichiers de langue la première fois).
 

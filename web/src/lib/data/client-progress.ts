@@ -115,7 +115,7 @@ export function nextActions(rows: TrackedReservation[], missing: { label: string
     const end = new Date(row.planned_return_date).getTime();
     if (!row.has_departure && departure - now < DAY && row.rental_status !== 'completed')
       actions.push({ key: `departure-${row.id}`, tone: 'primary', title: 'Faites l’inspection de départ', text: `À la remise de ${name(row)}, photographiez le véhicule et notez le kilométrage.`, href: '/client/inspections', cta: 'Inspection de départ' });
-    if (row.has_departure && !row.has_return && end - now < DAY)
+    if (!row.has_return && ['active', 'overdue'].includes(row.rental_status ?? '') && end - now < DAY)
       actions.push({ key: `return-${row.id}`, tone: 'primary', title: 'Faites l’inspection de retour', text: `Au retour de ${name(row)}, refaites les photos et le relevé du kilométrage.`, href: '/client/inspections', cta: 'Inspection de retour' });
   }
 

@@ -149,10 +149,10 @@ export function PartnerRentalSheet({
                   Faite le {frDateTime(departure.inspection_date)} · {departure.mileage.toLocaleString('fr-FR')} km · carburant {fuelText(departure.fuel_level)}
                 </p>
               ) : !signed ? (
-                <p className="text-muted-foreground">À faire une fois le contrat signé.</p>
+                <p className="text-muted-foreground">Facultative, une fois le contrat signé : la location démarre dès la signature.</p>
               ) : (
-                <Button size="sm" className="w-fit" onClick={() => setInspecting('departure')}>
-                  Faire l’inspection de départ
+                <Button size="sm" variant="outline" className="w-fit" onClick={() => setInspecting('departure')}>
+                  Faire l’inspection de départ (recommandée)
                 </Button>
               )}
             </Step>
@@ -227,8 +227,8 @@ export function PartnerRentalSheet({
                 <p className="text-muted-foreground">
                   Faite le {frDateTime(returned.inspection_date)} · {returned.mileage.toLocaleString('fr-FR')} km · carburant {fuelText(returned.fuel_level)}
                 </p>
-              ) : !departure ? (
-                <p className="text-muted-foreground">À faire quand le véhicule revient, après l’inspection de départ.</p>
+              ) : !['active', 'overdue'].includes(rental.status) ? (
+                <p className="text-muted-foreground">À faire quand le véhicule revient, une fois la location en cours.</p>
               ) : (
                 <Button size="sm" className="w-fit" onClick={() => setInspecting('return')}>
                   Faire l’inspection de retour
